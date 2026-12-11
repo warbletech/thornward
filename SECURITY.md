@@ -5,8 +5,8 @@
 | Component | Supported |
 |-----------|-----------|
 | Starling Lite / starling-ex-ce chart (latest main) | ✅ |
-| Heron Ops latest release / main | ✅ |
-| ShrikeOps latest release / main | ✅ |
+| Fenward (formerly Heron Ops) latest release / main | ✅ |
+| Thornward (formerly ShrikeOps) latest release / main | ✅ |
 | Older tags | Best effort only |
 
 ## Reporting a vulnerability
@@ -30,7 +30,7 @@ We prefer coordinated disclosure. Fix timelines depend on severity. Credits for 
 
 ## Scope notes
 
-- Heron Ops **readwrite** mode can mutate clusters — treat as high impact.  
+- Fenward (formerly Heron Ops) **readwrite** mode can mutate clusters — treat as high impact.  
 - Public demo MCP (`starling-ex.frakma.io/lite/mcp`) is **readonly** and demo-grade; report abuse to the same alias.  
 - Supply-chain / dependency issues in scanners (Pluto, Polaris, etc.) may need upstream coordination.
 
