@@ -9,7 +9,8 @@ import (
 	"time"
 )
 
-const osvAPIBase = "https://api.osv.dev/v1"
+// osvAPIBase is a var so tests can point it at an httptest server.
+var osvAPIBase = "https://api.osv.dev/v1"
 
 var httpClient = &http.Client{Timeout: 10 * time.Second}
 
@@ -22,13 +23,13 @@ type Package struct {
 
 // OSVVuln is a simplified OSV vulnerability record
 type OSVVuln struct {
-	ID       string    `json:"id"`
-	Summary  string    `json:"summary"`
-	Details  string    `json:"details"`
-	Severity []Severity `json:"severity"`
-	Modified string    `json:"modified"`
-	Published string   `json:"published"`
-	References []Ref   `json:"references"`
+	ID         string     `json:"id"`
+	Summary    string     `json:"summary"`
+	Details    string     `json:"details"`
+	Severity   []Severity `json:"severity"`
+	Modified   string     `json:"modified"`
+	Published  string     `json:"published"`
+	References []Ref      `json:"references"`
 }
 
 type Severity struct {
@@ -101,7 +102,10 @@ func QueryBatch(packages []Package) (map[string][]OSVVuln, error) {
 		queries[i] = batchQuery{Version: p.Version, Package: p}
 	}
 
-	body, _ := json.Marshal(batchRequest{Queries: queries})
+	body, err := json.Marshal(batchRequest{Queries: queries})
+	if err != nil {
+		return nil, fmt.Errorf("marshal batch: %w", err)
+	}
 	resp, err := httpClient.Post(
 		fmt.Sprintf("%s/querybatch", osvAPIBase),
 		"application/json",
@@ -111,6 +115,13 @@ func QueryBatch(packages []Package) (map[string][]OSVVuln, error) {
 		return nil, fmt.Errorf("osv querybatch: %w", err)
 	}
 	defer resp.Body.Close()
+
+	// Same as QueryPackage: a non-200 must be an error, not an empty result
+	// that reads as "no vulnerabilities".
+	if resp.StatusCode != http.StatusOK {
+		b, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("osv querybatch returned %d: %s", resp.StatusCode, string(b))
+	}
 
 	var result batchResult
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
